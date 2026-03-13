@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Painel VIP</title>
+<link rel="stylesheet" href="style.css">
+
+<link
+rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+</head>
+
+<body>
+
+<div class="painel">
+
+<h1>Painel VIP</h1>
+
+<h2>Acessos ao site</h2>
+
+<ul id="lista"></ul>
+
+<h2>Mapa de acessos</h2>
+
+<div id="mapa"></div>
+
+</div>
+
+<script>
+
+let mapa = L.map('mapa').setView([0,0],2)
+
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19
+}).addTo(mapa)
+
+fetch("/acessos")
+.then(res=>res.json())
+.then(data=>{
+
+let lista = document.getElementById("lista")
+
+data.reverse().forEach(acesso=>{
+
+let li = document.createElement("li")
+
+li.textContent = acesso.ip + " | " + acesso.data
+
+lista.appendChild(li)
+
+fetch("https://ipapi.co/"+acesso.ip+"/json/")
+.then(res=>res.json())
+.then(local=>{
+
+if(local.latitude){
+
+L.marker([local.latitude, local.longitude])
+.addTo(mapa)
+.bindPopup(acesso.ip + " - " + local.city + ", " + local.country_name)
+
+}
+
+})
+
+})
+
+})
+
+</script>
+
+</body>
+</html>
